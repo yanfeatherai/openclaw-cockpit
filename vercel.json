@@ -1,0 +1,15 @@
+{
+  "rewrites": [
+    { "source": "/api/cockpit", "destination": "/api/cockpit" },
+    { "source": "/api/overview", "destination": "/api/overview" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" }
+      ]
+    }
+  ],
+  "cleanUrls": true
+}

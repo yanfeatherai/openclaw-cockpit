@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏛️ 军机处 · 晏的治理全景</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+    <style>
+        :root {
+            --bg: #07090f;
+            --panel: #0f1219;
+            --panel2: #141824;
+            --line: #1c2236;
+            --text: #dde4f8;
+            --muted: #5a6b92;
+            --ok: #2ecc8a;
+            --warn: #f5c842;
+            --danger: #ff5270;
+            --acc: #6a9eff;
+            --acc2: #a07aff;
+            --dept-户部: #ff9a6a;
+            --dept-礼部: #f5c842;
+            --dept-兵部: #ff5270;
+            --dept-工部: #44aaff;
+            --dept-吏部: #6a9eff;
+            --dept-刑部: #cc4444;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 0;
+            padding: 24px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        
+        /* Header & Title */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        h1 {
+            font-family: 'Noto Serif SC', serif;
+            font-weight: 900;
+            font-size: 28px;
+            color: var(--text);
+            margin: 0;
+            letter-spacing: 1px;
+        }
+
+        /* Navigation */
+        nav {
+            display: flex;
+            background: var(--panel);
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            padding: 5px;
+            align-self: center;
+        }
+
+        .tab {
+            font-family: 'Noto Serif SC', serif;
+            font-weight: 700;
+            padding: 8px 18px;
+            cursor: pointer;
+            border-radius: 8px;
+            color: var(--muted);
+            transition: background-color .2s, color .2s;
+            border: none;
+            background: none;
+            font-size: 15px;
+        }
+
+        .tab:hover {
+            color: var(--text);
+            background-color: var(--panel2);
+        }
+
+        .tab.active {
+            color: var(--text);
+            background-color: var(--acc);
+            box-shadow: 0 2px 10px rgba(106, 158, 255, 0.2);
+        }
+        
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        #refresh-timer {
+            font-size: 10px;
+            color: #3a4a65;
+            cursor: pointer;
+            transition: color .2s;
+        }
+
+        #refresh-timer:hover {
+            color: var(--acc);
+        }
+
+        /* Panels */
+        .panel-content {
+            display: none;
+        }
+
+        .panel-content.active {
+            display: block;
+            animation: fadeIn 0.15s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: none; }
+        }
+
+        /* Grid System */
+        .grid-container {
+            display: grid;
+            gap: 20px;
+        }
+
+        .grid-3-col {
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        }
+
+        .grid-2x3-col {
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        }
+
+        /* Card Component */
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 22px;
+            transition: border-color 0.2s, transform .1s, box-shadow .15s;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .card:hover {
+            border-color: var(--acc);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 28px rgba(106, 158, 255, .16), 0 0 0 1px rgba(106, 158, 255, 0.08);
+        }
+
+        .card-title {
+            font-family: 'Noto Serif SC', serif;
+            font-weight: 700;
+            font-size: 20px;
+            margin: 0 0 16px 0;
+            color: var(--text);
+        }
+        
+        .card-title-sm {
+            font-weight: bold;
+            font-size: 16px;
+            margin: 0 0 12px 0;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Chip Component */
+        .chip {
+            display: inline-block;
+            font-size: 11px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .chip.ok { border-color: #2ecc8a44; color: var(--ok); background-color: rgba(46, 204, 138, 0.1); }
+        .chip.warn { border-color: #f5c84244; color: var(--warn); background-color: rgba(245, 200, 66, 0.1); }
+        .chip.error { border-color: #ff527044; color: var(--danger); background-color: rgba(255, 82, 112, 0.1); }
+        .chip.info { border-color: #6a9eff44; color: var(--acc); background-color: rgba(106, 158, 255, 0.1); }
+        .chip.muted { color: var(--muted); background-color: var(--panel2); }
+
+        /* Energy Bar Component */
+        .energy-bar {
+            width: 100%;
+            height: 4px;
+            border-radius: 2px;
+            background: var(--line);
+            overflow: hidden;
+            margin: 4px 0;
+        }
+
+        .energy-fill {
+            height: 100%;
+            border-radius: 2px;
+            transition: width .5s, background-color .5s;
+        }
+        .energy-fill.high { background: var(--ok); }
+        .energy-fill.medium { background: var(--warn); }
+        .energy-fill.low { background: var(--danger); }
+        
+        /* Timeline Component */
+        .timeline {
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 4px;
+            top: 5px;
+            bottom: 5px;
+            width: 2px;
+            background: var(--line);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding: 4px 0;
+        }
+        
+        .timeline-item.large {
+             padding: 10px 0;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -19px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--panel);
+            border: 2px solid var(--acc);
+        }
+
+        /* Breathing dot animation */
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); opacity: 0.85; box-shadow: 0 0 0 0 rgba(106,158,255,0.5); }
+            50% { transform: scale(1.3); opacity: 1; box-shadow: 0 0 0 7px rgba(106,158,255,0); }
+        }
+        @keyframes breathe-warn {
+            0%, 100% { transform: scale(1); opacity: 0.85; box-shadow: 0 0 0 0 rgba(245,200,66,0.5); }
+            50% { transform: scale(1.3); opacity: 1; box-shadow: 0 0 0 7px rgba(245,200,66,0); }
+        }
+        @keyframes breathe-danger {
+            0%, 100% { transform: scale(1); opacity: 0.85; box-shadow: 0 0 0 0 rgba(255,82,112,0.5); }
+            50% { transform: scale(1.3); opacity: 1; box-shadow: 0 0 0 7px rgba(255,82,112,0); }
+        }
+        .breath-dot {
+            width: 13px; height: 13px;
+            border-radius: 50%;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+        .breath-dot.high   { background: var(--ok);     animation: breathe        2.4s ease-in-out infinite; }
+        .breath-dot.medium { background: var(--warn);   animation: breathe-warn   2.0s ease-in-out infinite; }
+        .breath-dot.low    { background: var(--danger); animation: breathe-danger 1.6s ease-in-out infinite; }
+
+        /* ISS bar labels */
+        .iss-bar-row { display: flex; flex-direction: column; gap: 6px; }
+        .iss-bar-label-row { display: flex; justify-content: space-between; align-items: baseline; }
+        .iss-bar-label { font-size: 11px; color: var(--muted); }
+        .iss-bar-val   { font-size: 11px; color: var(--muted); font-family: monospace; }
+
+        /* #decisions-content scrollable */
+        #decisions-content { max-height: 240px; overflow-y: auto; }
+
+        /* Specific Panel Styles */
+        
+        /* Panel 0: 朝政概览 */
+        .dual-bars { display: flex; gap: 10px; margin-top: 12px; }
+        .dual-bars > div { flex: 1; }
+        .dual-bars .bar-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; display: block; }
+        .scrollable-list { overflow-y: auto; max-height: 250px; padding-right: 10px; margin: -5px; padding: 5px;}
+        .decision-cards-container {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            margin-top: 12px;
+        }
+        .decision-card {
+            flex: 0 0 220px;
+            background: var(--panel2);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 13px;
+        }
+        .decision-card .project { font-weight: bold; color: var(--acc); }
+        .decision-card .status { font-size: 12px; color: var(--text); }
+        .decision-card .note {
+            font-size: 11px; color: var(--muted);
+            margin-top: 6px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* Panel 1: 六部政务 */
+        .dept-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+        .dept-title { font-family: 'Noto Serif SC', serif; font-weight: 900; font-size: 38px; line-height: 1; }
+        .dept-name { font-size: 13px; color: var(--muted); }
+        .cron-list { list-style: none; padding: 0; margin: 0; }
+        .cron-item { display: flex; justify-content: space-between; align-items: center; padding: 8px; margin: 0 -8px; border-radius: 6px; font-size: 13px; }
+        .cron-item.error-row { background: rgba(255, 82, 112, 0.08); }
+        .cron-name { flex-grow: 1; }
+        .cron-time { color: var(--muted); margin-left: 12px; }
+        .cron-error-summary { color: var(--danger); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+
+        /* Panel 2: 差遣追踪 */
+        .session-group-title { font-family: 'Noto Serif SC', serif; font-weight: 700; font-size: 18px; color: var(--muted); margin: 24px 0 12px; border-bottom: 1px solid var(--line); padding-bottom: 8px;}
+        .session-list { display: flex; flex-direction: column; gap: 10px; }
+        .session-item { display: flex; align-items: center; gap: 12px; background: var(--panel2); padding: 12px; border-radius: 8px; border-left: 3px solid transparent; }
+        .session-item[data-kind="subagent"] { border-left-color: var(--acc); }
+        .session-item[data-kind="system"] { border-left-color: var(--warn); }
+        .session-item[data-kind="discord"] { border-left-color: var(--acc2); }
+        .session-label { font-weight: bold; flex-grow: 1; }
+        .session-model { font-family: monospace; font-size: 12px; color: var(--muted); max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        /* Panel 3: 奏折阁 */
+        .timeline-section { margin-bottom: 30px; }
+
+        /* Panel 4: 龙脉 */
+        .health-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+        .health-card { padding: 16px; text-align: center; border-width: 2px; }
+        .health-card.ok { border-color: var(--ok); }
+        .health-card.warn { border-color: var(--warn); }
+        .health-card.fail { border-color: var(--danger); }
+        .health-name { font-weight: bold; font-size: 16px; margin-bottom: 8px; }
+        .echart-container { width: 100%; height: 280px; }
+        
+        /* Panel 5: 天下大势 */
+        .risk-daily-pct { font-size: 58px; font-weight: bold; margin: 0; line-height: 1; text-align: center; }
+        .holding-item { display: grid; grid-template-columns: 2fr 1fr 1fr 2fr; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 13px;}
+        .holding-item:last-child { border-bottom: none; }
+        .holding-name { font-weight: bold; }
+        .pnl-pos { color: var(--ok); }
+        .pnl-neg { color: var(--danger); }
+        .pnl-neutral { color: var(--warn); }
+        .quant-signal { background: var(--panel2); padding: 4px 8px; border-radius: 6px; margin: 4px 0; }
+        .world-entry { margin-bottom: 8px; color: var(--muted); }
+        .world-entry strong { color: var(--text); }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--muted);
+            font-size: 16px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .grid-2x3-col { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 12px;
+            }
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+            nav {
+                flex-wrap: wrap;
+                width: 100%;
+            }
+            .tab {
+                flex-grow: 1;
+            }
+            .grid-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #1c2236; border-radius: 4px; }
+
+        /* Card description line clamp */
+        .card-desc {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏛️ 军机处 · 晏的治理全景</h1>
+            <div class="header-controls">
+                <nav id="main-nav">
+                    <button class="tab" data-tab="0">朝政概览</button>
+                    <button class="tab" data-tab="1">六部政务</button>
+                    <button class="tab" data-tab="2">差遣追踪</button>
+                    <button class="tab" data-tab="3">奏折阁</button>
+                    <button class="tab" data-tab="4">龙脉</button>
+                    <button class="tab" data-tab="5">天下大势</button>
+                </nav>
+                <div id="refresh-timer" title="点击强制刷新">--s</div>
+            </div>
+        </header>
+
+        <main>
+            <!-- Panel 0: 朝政概览 -->
+            <div id="panel-0" class="panel-content">
+                <div class="grid-container grid-3-col" id="overview-grid">
+                    <div class="card" id="inner-status-card">
+                        <h2 class="card-title">内廷状态</h2>
+                        <div id="inner-status-content"></div>
+                    </div>
+                    <div class="card" id="departments-overview-card">
+                        <h2 class="card-title">六部总览</h2>
+                        <div id="departments-overview-content"></div>
+                    </div>
+                    <div class="card" id="today-report-card">
+                        <h2 class="card-title">今日奏报</h2>
+                        <div class="scrollable-list" id="today-report-content"></div>
+                    </div>
+                </div>
+                <!-- Charts Row -->
+                <div class="grid-container" style="grid-template-columns: 1fr 2fr; gap: 20px; margin-top: 20px;">
+                    <div class="card">
+                        <h2 class="card-title">六部成效</h2>
+                        <div id="cron-dept-pie" class="echart-container" style="height: 240px;"></div>
+                    </div>
+                    <div class="card">
+                        <h2 class="card-title">今日时间轴</h2>
+                        <div id="today-timeline-chart" class="echart-container" style="height: 240px;"></div>
+                    </div>
+                </div>
+                <div class="card" style="margin-top: 20px;">
+                    <h2 class="card-title">待奏事项</h2>
+                    <div id="decisions-content"></div>
+                </div>
+            </div>
+
+            <!-- Panel 1: 六部政务 -->
+            <div id="panel-1" class="panel-content">
+                <div class="grid-container grid-2x3-col" id="departments-grid"></div>
+            </div>
+
+            <!-- Panel 2: 差遣追踪 -->
+            <div id="panel-2" class="panel-content">
+                <div class="card">
+                    <h2 class="card-title">差遣追踪</h2>
+                    <div id="sessions-content"></div>
+                </div>
+            </div>
+
+            <!-- Panel 3: 奏折阁 -->
+            <div id="panel-3" class="panel-content">
+                <div class="grid-container grid-3-col">
+                    <div class="card timeline-section">
+                        <h2 class="card-title">今日产出</h2>
+                        <div id="output-timeline"></div>
+                    </div>
+                    <div class="card timeline-section">
+                        <h2 class="card-title">已决事项</h2>
+                        <div id="decisions-done-timeline"></div>
+                    </div>
+                    <div class="card timeline-section">
+                        <h2 class="card-title">奏折汇总</h2>
+                        <div class="scrollable-list" id="decisions-all-list" style="max-height: 500px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel 4: 龙脉 -->
+            <div id="panel-4" class="panel-content">
+                <div class="grid-container grid-3-col">
+                    <div class="card">
+                        <h2 class="card-title">Cron 健康度</h2>
+                        <div id="cron-health-gauge" class="echart-container"></div>
+                    </div>
+                     <div class="card" style="grid-column: span 2;">
+                        <h2 class="card-title">系统健康趋势 (24h)</h2>
+                        <div id="system-health-chart" class="echart-container"></div>
+                    </div>
+                </div>
+                <div class="grid-container grid-3-col" style="margin-top: 20px;">
+                    <div class="card">
+                        <h2 class="card-title">核心服务</h2>
+                        <div class="health-grid" id="health-items-grid"></div>
+                    </div>
+                    <div class="card" style="grid-column: span 2;">
+                        <h2 class="card-title">Cron 错误摘要</h2>
+                        <div class="scrollable-list" id="cron-errors-list" style="max-height: 250px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel 5: 天下大势 -->
+            <div id="panel-5" class="panel-content">
+                <div class="grid-container grid-3-col">
+                    <div class="card">
+                        <h2 class="card-title">持仓风险</h2>
+                        <div id="risk-content"></div>
+                    </div>
+                    <div class="card">
+                        <h2 class="card-title">持仓分布</h2>
+                        <div id="holdings-pie-chart" class="echart-container" style="height: 320px;"></div>
+                    </div>
+                     <div class="card">
+                        <h2 class="card-title">量化信号</h2>
+                        <div class="scrollable-list" id="quant-signals-list" style="max-height: 320px;"></div>
+                    </div>
+                </div>
+                 <div class="card" style="margin-top: 20px;">
+                    <h2 class="card-title">世界动态</h2>
+                    <div id="world-events-list"></div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- CONFIG & STATE ---
+        const REFRESH_INTERVAL = 30; // seconds
+        const API_ENDPOINTS = {
+            cockpit: '/api/cockpit',
+            overview: '/api/overview',
+        };
+
+        const DEPT_KEYWORDS = {
+            '户部': ['stock', 'market', 'portfolio', 'eval-daily', 'quant', '股市', '盘', '选股', '投资', '买入', '江西铜业', '涔涔'],
+            '礼部': ['social', 'moltbook', 'weibo', 'patrol', '社媒'],
+            '兵部': ['security', 'healthcheck', 'audit', 'sentinel', '安全'],
+            '刑部': ['gate', 'ontology', 'intercept', 'limit', 'block', 'stop-loss'],
+            '吏部': ['eval', 'golden', 'test', 'agent-eval', 'review', 'nous'],
+            '工部': ['tools', 'sync', 'update', 'docs', 'compress', 'heartbeat', 'version', '运维'], // Default
+        };
+
+        let state = {
+            cockpit: null,
+            overview: null,
+            activeTab: new URLSearchParams(location.search).get('tab') || localStorage.getItem('activeTab') || '0',
+            countdown: REFRESH_INTERVAL,
+            timerId: null,
+            echarts: {
+                cronGauge: null,
+                systemHealth: null,
+                holdingsPie: null,
+                cronDeptPie: null,
+                todayTimeline: null,
+            }
+        };
+
+        // --- DOM ELEMENTS ---
+        const mainNav = document.getElementById('main-nav');
+        const panels = document.querySelectorAll('.panel-content');
+        const refreshTimerEl = document.getElementById('refresh-timer');
+
+        // --- HELPERS ---
+        const getPnlClass = (val) => {
+            const num = parseFloat(val);
+            if (num > 0.5) return 'pnl-pos';
+            if (num < -0.5) return 'pnl-neg';
+            return 'pnl-neutral';
+        };
+
+        const getStatusChip = (status) => {
+            status = (status || 'unknown').toLowerCase();
+            if (status.includes('ok') || status.includes('pass') || status === '🟢') return `<span class="chip ok">OK</span>`;
+            if (status.includes('warn') || status === '🟡') return `<span class="chip warn">WARN</span>`;
+            if (status.includes('fail') || status.includes('error') || status === '🔴') return `<span class="chip error">FAIL</span>`;
+            return `<span class="chip muted">${status}</span>`;
+        };
+        
+        const mapCronToDept = (cronName) => {
+            for (const dept in DEPT_KEYWORDS) {
+                if (dept === '工部') continue;
+                if (DEPT_KEYWORDS[dept].some(kw => cronName.toLowerCase().includes(kw))) {
+                    return dept;
+                }
+            }
+            return '工部'; // Default category
+        };
+
+        const renderError = (container, message) => {
+            container.innerHTML = `<div class="card error">${message}</div>`;
+        };
+
+        // --- ECHARTS INITIALIZATION & RENDERING ---
+        function initECharts() {
+            state.echarts.cronGauge = echarts.init(document.getElementById('cron-health-gauge'), 'dark');
+            state.echarts.systemHealth = echarts.init(document.getElementById('system-health-chart'), 'dark');
+            state.echarts.holdingsPie = echarts.init(document.getElementById('holdings-pie-chart'), 'dark');
+            state.echarts.cronDeptPie = echarts.init(document.getElementById('cron-dept-pie'), 'dark');
+            state.echarts.todayTimeline = echarts.init(document.getElementById('today-timeline-chart'), 'dark');
+            
+            const baseOption = {
+                backgroundColor: 'transparent',
+                textStyle: { fontFamily: 'inherit', color: 'var(--text)'}
+            };
+            
+            state.echarts.cronGauge.setOption({ ...baseOption });
+            state.echarts.systemHealth.setOption({ ...baseOption });
+            state.echarts.holdingsPie.setOption({ ...baseOption });
+            state.echarts.cronDeptPie.setOption({ ...baseOption });
+            state.echarts.todayTimeline.setOption({ ...baseOption });
+        }
+        
+        window.addEventListener('resize', () => {
+            for (const chart in state.echarts) {
+                if (state.echarts[chart]) state.echarts[chart].resize();
+            }
+        });
+
+        // --- RENDER FUNCTIONS ---
+
+        function renderPanel0() {
+            if (!state.cockpit) return;
+            const { inner, cron, output, decisions } = state.cockpit.modules;
+
+            // Inner Status Card
+            const innerStatusContent = document.getElementById('inner-status-content');
+            if(inner) {
+                const energy = inner.energy || 0;
+                const energyClass = energy > 0.6 ? 'high' : energy > 0.3 ? 'medium' : 'low';
+                const arousal = inner.arousal || 0;
+                const valence = inner.valence || 0;
+                // Feeling: strip YAML artifacts (bare | - etc) and regex-clean
+                const rawFeeling = String(inner.feeling || '').trim();
+                const feelingText = /^[|▎─\-\s。，·]+$/.test(rawFeeling)
+                    ? (inner.mood || inner.state || '')
+                    : rawFeeling.replace(/[^\u4e00-\u9fa5\u3000-\u303fa-zA-Z0-9\s·，。！？「」—…]/g, '').trim();
+                innerStatusContent.innerHTML = `
+                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+                        <span class="breath-dot ${energyClass}"></span>
+                        <span style="font-size:14px;color:var(--text);line-height:1.4;">${feelingText || '状态感知中…'}</span>
+                    </div>
+                    <div style="font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.5;">${inner.tendency || ''}</div>
+                    <div class="iss-bar-row">
+                        <div>
+                            <div class="iss-bar-label-row">
+                                <span class="iss-bar-label">Energy</span>
+                                <span class="iss-bar-val">${energy.toFixed(2)}</span>
+                            </div>
+                            <div class="energy-bar"><div class="energy-fill ${energyClass}" style="width:${energy * 100}%"></div></div>
+                        </div>
+                        <div>
+                            <div class="iss-bar-label-row">
+                                <span class="iss-bar-label">Arousal</span>
+                                <span class="iss-bar-val">${arousal.toFixed(2)}</span>
+                            </div>
+                            <div class="energy-bar"><div class="energy-fill medium" style="width:${arousal * 100}%"></div></div>
+                        </div>
+                        <div>
+                            <div class="iss-bar-label-row">
+                                <span class="iss-bar-label">Valence</span>
+                                <span class="iss-bar-val">${valence.toFixed(2)}</span>
+                            </div>
+                            <div class="energy-bar"><div class="energy-fill high" style="width:${valence * 100}%"></div></div>
+                        </div>
+                    </div>
+                    <div style="margin-top:16px;text-align:center;font-size:14px;color:var(--muted);">
+                        活跃差遣: <strong style="color:var(--acc);">${state.cockpit.modules.sessions?.count || 0}</strong>
+                    </div>
+                `;
+            } else {
+                innerStatusContent.innerHTML = '<div class="empty-state">内廷失联，感知中断</div>';
+            }
+
+            // Departments Overview Card
+            const deptsOverviewContent = document.getElementById('departments-overview-content');
+            if (cron) {
+                const deptStats = {};
+                if (cron.items) { // If detailed items are available
+                     cron.items.forEach(c => {
+                        const dept = mapCronToDept(c.name);
+                        if (!deptStats[dept]) deptStats[dept] = { total: 0, errors: 0 };
+                        deptStats[dept].total++;
+                        if (c.status === 'error') deptStats[dept].errors++;
+                    });
+                } else { // Fallback to summary via errors list
+                    (cron.errors || []).forEach(err => {
+                        const dept = mapCronToDept(err.name);
+                        if (!deptStats[dept]) deptStats[dept] = { total: 0, errors: 0 };
+                        deptStats[dept].errors++;
+                        deptStats[dept].total++;
+                    });
+                    // If we have any total crons, mark all depts as having tasks
+                    if ((cron.total || 0) > 0) {
+                        for (const dept of Object.keys(DEPT_KEYWORDS)) {
+                            if (!deptStats[dept]) deptStats[dept] = { total: 1, errors: 0 };
+                        }
+                    }
+                }
+
+                let html = '<div style="display: flex; flex-direction: column; gap: 10px;">';
+                for (const dept of Object.keys(DEPT_KEYWORDS)) {
+                    const stats = deptStats[dept] || { total: 0, errors: 0 };
+                    let dotColor, statusText, statusColor;
+                    if (stats.errors > 0) {
+                        dotColor = 'var(--danger)';
+                        statusText = `${stats.errors} 错误`;
+                        statusColor = 'var(--danger)';
+                    } else if (stats.total > 0) {
+                        dotColor = 'var(--ok)';
+                        statusText = '正常';
+                        statusColor = 'var(--ok)';
+                    } else {
+                        dotColor = 'var(--muted)';
+                        statusText = '无任务';
+                        statusColor = 'var(--muted)';
+                    }
+                    html += `
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <span style="width: 10px; height: 10px; border-radius: 50%; background-color: ${dotColor}; flex-shrink: 0;"></span>
+                            <span style="font-weight: bold; flex-grow: 1;">${dept}</span>
+                            <span style="color: ${statusColor}; font-size: 12px;">${statusText}</span>
+                        </div>`;
+                }
+                html += '</div>';
+                deptsOverviewContent.innerHTML = html;
+            } else {
+                deptsOverviewContent.innerHTML = '<div class="empty-state">六部未启，政务未呈</div>';
+            }
+
+            // Today Report Card
+            const todayReportContent = document.getElementById('today-report-content');
+            if (output && output.items && output.items.length > 0) {
+                todayReportContent.innerHTML = `
+                    <div class="timeline">
+                        ${output.items.slice(0, 8).map(item => `<div class="timeline-item">${item}</div>`).join('')}
+                    </div>
+                `;
+            } else {
+                todayReportContent.innerHTML = '<div class="empty-state">天下承平，今日无奏</div>';
+            }
+
+            // Decisions Card
+            const decisionsContent = document.getElementById('decisions-content');
+                if (decisions && decisions.items) {
+                    const pendingDecisions = decisions.items.filter(d => {
+                        const s = d.status || '';
+                        return !s.includes('Done') && !s.includes('✅');
+                    });
+                    if (pendingDecisions.length > 0) {
+                        decisionsContent.innerHTML = `
+                            <div class="decision-cards-container">
+                                ${pendingDecisions.map(d => {
+                                    const urgency = d.urgency || '';
+                                    const urgClass = urgency === 'high' ? 'error' : urgency === 'medium' ? 'warn' : 'info';
+                                    const statusText = d.status || (urgency ? `<span class="chip ${urgClass}">${urgency}</span>` : '');
+                                    const bodyText = d.note || d.reason || d.action || '─';
+                                    return `<div class="decision-card">
+                                        <div class="project">${d.project || '未命名'}</div>
+                                        <div class="status">${statusText}</div>
+                                        <div class="note" title="${bodyText}">${bodyText}</div>
+                                    </div>`;
+                                }).join('')}
+                            </div>
+                        `;
+                    } else {
+                        decisionsContent.innerHTML = '<div class="empty-state">万机已决，天下承平</div>';
+                    }
+                } else {
+                    decisionsContent.innerHTML = '<div class="empty-state">万机已决，天下承平</div>';
+                }
+
+            // ── 六部成效饼图 ──
+            if (cron && state.echarts.cronDeptPie) {
+                const DEPT_COLORS = {
+                    '户部': '#ff9a6a', '礼部': '#f5c842', '兵部': '#ff5270',
+                    '工部': '#44aaff', '吏部': '#6a9eff', '刑部': '#cc4444'
+                };
+                const deptPie = {};
+                for (const dept of Object.keys(DEPT_KEYWORDS)) deptPie[dept] = { ok: 0, error: 0 };
+                // Priority: today_timeline > cron.items > fallback (distribute evenly)
+                const timelineItems = state.overview?.today_timeline || [];
+                if (cron.items) {
+                    cron.items.forEach(c => {
+                        const dept = mapCronToDept(c.name);
+                        if (c.status === 'error') deptPie[dept].error++;
+                        else deptPie[dept].ok++;
+                    });
+                } else if (timelineItems.length > 0) {
+                    timelineItems.forEach(t => {
+                        const jobName = t.job || t.name || t.label || '';
+                        const dept = mapCronToDept(jobName);
+                        if (t.status === 'error') deptPie[dept].error++;
+                        else deptPie[dept].ok++;
+                    });
+                } else {
+                    // Assign errors to correct depts; distribute ok/pending evenly across all 6
+                    (cron.errors || []).forEach(err => { deptPie[mapCronToDept(err.name)].error++; });
+                    const deptList = Object.keys(DEPT_KEYWORDS);
+                    const okCount = cron.ok || 0;
+                    const okPerDept = Math.floor(okCount / deptList.length);
+                    const remainder = okCount % deptList.length;
+                    deptList.forEach((dept, i) => { deptPie[dept].ok += okPerDept + (i < remainder ? 1 : 0); });
+                }
+                const pieData = Object.keys(deptPie).map(dept => ({
+                    name: dept,
+                    value: deptPie[dept].ok + deptPie[dept].error,
+                    errors: deptPie[dept].error,
+                    itemStyle: { color: DEPT_COLORS[dept] || '#aaa' }
+                })).filter(d => d.value > 0);
+                state.echarts.cronDeptPie.setOption({
+                    backgroundColor: 'transparent',
+                    tooltip: { trigger: 'item', formatter: p => `${p.name}<br/>总 ${p.value} · 错误 ${p.data.errors}` },
+                    series: [{
+                        type: 'pie',
+                        radius: ['30%', '55%'],
+                        center: ['50%', '54%'],
+                        avoidLabelOverlap: true,
+                        itemStyle: { borderRadius: 6, borderColor: '#0f1219', borderWidth: 2 },
+                        label: { show: true, formatter: '{b}', fontSize: 11, color: '#dde4f8' },
+                        labelLine: { length: 8, length2: 8, smooth: true },
+                        data: pieData.length > 0 ? pieData : [{ name: '工部', value: 1, itemStyle: { color: '#44aaff' } }]
+                    }]
+                }, true);
+            }
+
+            // ── 今日时间轴 ──
+            if (state.echarts.todayTimeline) {
+                const timeline = state.overview?.today_timeline || [];
+                const deptKeys = Object.keys(DEPT_KEYWORDS);
+                const now = new Date();
+                if (timeline.length > 0) {
+                    const scatterData = timeline.map(t => {
+                        // t.time is "HH:MM" string (not a Date); parse directly
+                        const timeParts = (t.time || '00:00').split(':');
+                        const timeVal = parseInt(timeParts[0], 10) + parseInt(timeParts[1] || '0', 10) / 60;
+                        const jobName = t.job || t.name || t.label || '任务';
+                        const dept = mapCronToDept(jobName);
+                        return {
+                            value: [timeVal, dept],
+                            itemStyle: { color: t.status === 'error' ? '#ff5270' : '#2ecc8a' },
+                            name: jobName
+                        };
+                    });
+                    state.echarts.todayTimeline.setOption({
+                        backgroundColor: 'transparent',
+                        tooltip: { trigger: 'item', formatter: p => `${p.data.name} · ${String(Math.floor(p.data.value[0])).padStart(2,'0')}:${String(Math.round((p.data.value[0] % 1) * 60)).padStart(2,'0')}` },
+                        grid: { left: 55, right: 16, top: 16, bottom: 28 },
+                        xAxis: { type: 'value', min: 0, max: 24, axisLabel: { formatter: v => `${String(v).padStart(2,'0')}:00`, fontSize: 10 } },
+                        yAxis: { type: 'category', data: deptKeys, axisLabel: { fontSize: 11 } },
+                        series: [{ type: 'scatter', symbolSize: 10, data: scatterData }]
+                    }, true);
+                } else {
+                    // 降级：把当前 cron 错误作为散点（or 今日时间轴 from overview）
+                    const errorDots = (cron?.errors || []).map((e, i) => ({
+                        value: [now.getHours() + i * 0.15, mapCronToDept(e.name || '')],
+                        itemStyle: { color: '#ff5270' }, name: e.name || '错误'
+                    }));
+                    state.echarts.todayTimeline.setOption({
+                        backgroundColor: 'transparent',
+                        tooltip: { trigger: 'item', formatter: p => p.data.name },
+                        grid: { left: 55, right: 16, top: 16, bottom: 28 },
+                        xAxis: { type: 'value', min: 0, max: 24, axisLabel: { formatter: v => `${String(v).padStart(2,'0')}:00`, fontSize: 10 } },
+                        yAxis: { type: 'category', data: deptKeys, axisLabel: { fontSize: 11 } },
+                        series: [{ type: 'scatter', symbolSize: 10,
+                            data: errorDots.length > 0 ? errorDots : [{ value: [now.getHours(), '工部'], itemStyle: { color: '#6a9eff' }, name: '心跳' }]
+                        }]
+                    }, true);
+                }
+            }
+        }
+
+        function renderPanel1() {
+            const deptsGrid = document.getElementById('departments-grid');
+            const cronData = state.cockpit?.modules?.cron;
+            const timeline = state.overview?.today_timeline || [];
+            const deptJobs = {};
+            for (const dept of Object.keys(DEPT_KEYWORDS)) deptJobs[dept] = [];
+            timeline.forEach(t => {
+                const dept = mapCronToDept(t.job || '');
+                deptJobs[dept].push(t);
+            });
+            const errNamesInTimeline = new Set(timeline.map(t => t.job));
+            (cronData?.errors || []).forEach(err => {
+                if (!errNamesInTimeline.has(err.name)) {
+                    const dept = mapCronToDept(err.name || '');
+                    deptJobs[dept].push({ job: err.name, status: 'error', time: '--', error: err.error });
+                }
+            });
+            let html = '';
+            if (cronData) {
+                html += `<div class="card" style="grid-column:1/-1;padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+                    <span style="color:var(--muted);font-size:13px;">今日 Cron</span>
+                    <strong style="font-size:26px;">${cronData.total ?? '--'}</strong><span style="color:var(--muted)">总</span>
+                    <span style="color:var(--ok)">✅ ${cronData.ok ?? 0} 正常</span>
+                    <span style="color:var(--danger)">❌ ${cronData.error ?? 0} 错误</span>
+                    <span style="color:var(--muted)">⏳ ${cronData.pending ?? 0} 待定</span>
+                    <span style="color:var(--acc);font-size:13px;margin-left:auto;">今日执行 ${timeline.length} 条</span>
+                </div>`;
+            }
+            for (const dept of Object.keys(DEPT_KEYWORDS)) {
+                const jobs = deptJobs[dept] || [];
+                const errors = jobs.filter(j => j.status === 'error');
+                const statusClass = errors.length > 0 ? 'error' : jobs.length > 0 ? 'ok' : 'muted';
+                const statusText = errors.length > 0 ? `${errors.length} 错误`
+                                 : jobs.length > 0 ? `${jobs.length} 完成` : '今日无任务';
+                html += `<div class="card"><div class="dept-card-header"><div>
+                    <h3 class="dept-title" style="color:var(--dept-${dept});">${dept.charAt(0)}</h3>
+                    <div class="dept-name">${dept}</div></div>
+                    <span class="chip ${statusClass}">${statusText}</span></div>
+                    <ul class="cron-list">`;
+                if (jobs.length > 0) {
+                    jobs.forEach(j => {
+                        const isErr = j.status === 'error';
+                        html += `<li class="cron-item ${isErr ? 'error-row' : ''}">
+                            <span class="cron-time" style="flex-shrink:0;min-width:38px;color:var(--muted);">${j.time||''}</span>
+                            <span class="cron-name" style="margin-left:8px;">${j.job||j.name||''}</span>
+                            ${isErr ? `<span class="cron-error-summary" title="${j.error||''}">${(j.error||'').substring(0,55)}…</span>`
+                                    : `<span class="chip ok" style="margin-left:auto;">ok</span>`}
+                        </li>`;
+                    });
+                } else {
+                    html += `<li style="color:var(--muted);font-size:13px;padding:8px 0;">无差遣在外</li>`;
+                }
+                html += `</ul></div>`;
+            }
+            deptsGrid.innerHTML = html;
+        }
+
+        function renderPanel2() {
+            const sessions = state.cockpit?.modules?.sessions?.sessions || [];
+            const contentEl = document.getElementById('sessions-content');
+            if (sessions.length === 0) {
+                contentEl.innerHTML = '<div class="empty-state">无差遣在外，天下太平</div>';
+                return;
+            }
+            const grouped = { subagent: [], discord: [], system: [] };
+            sessions.forEach(s => { const k = s.kind||'system'; (grouped[k]||(grouped[k]=[])).push(s); });
+            const groupMeta = {
+                subagent: { title: '差遣（Sub-Agents）', icon: '🤖', color: 'var(--acc)' },
+                discord:  { title: '朝廷频道（Discord）', icon: '💬', color: 'var(--acc2)' },
+                system:   { title: '天机（Cron 任务）',   icon: '⚙️', color: 'var(--warn)' }
+            };
+            let html = '<div class="session-list">';
+            for (const kind of ['subagent','discord','system']) {
+                const list = grouped[kind];
+                if (!list || list.length === 0) continue;
+                const m = groupMeta[kind];
+                html += `<h3 class="session-group-title" style="color:${m.color};">${m.icon} ${m.title} · ${list.length}</h3>`;
+                html += list.map(s => {
+                    const label = s.label || s.key?.split(':').pop() || '未知';
+                    const runtime = s.age_min != null ? `${s.age_min.toFixed(1)}m` : '--';
+                    return `<div class="session-item" data-kind="${kind}" style="border-left-color:${m.color};">
+                        <div class="session-label">${label}</div>
+                        <div class="chip muted">${runtime}</div>
+                        <div class="session-model" title="${s.model||''}">${s.model||'--'}</div>
+                    </div>`;
+                }).join('');
+            }
+            html += '</div>';
+            contentEl.innerHTML = html;
+        }
+
+        function renderPanel3() {
+            const { output, decisions, thoughts } = state.cockpit?.modules || {};
+            const outputTimeline = document.getElementById('output-timeline');
+            if (output?.items?.length > 0) {
+                outputTimeline.innerHTML = `<div class="timeline">${output.items.map(item =>
+                    `<div class="timeline-item large" style="font-size:13px;line-height:1.7;">${item}</div>`
+                ).join('')}</div>`;
+            } else {
+                outputTimeline.innerHTML = '<div class="empty-state">今日案头清净，无产出记录</div>';
+            }
+            const decisionsDoneTimeline = document.getElementById('decisions-done-timeline');
+            if (decisions?.items?.length > 0) {
+                const done = decisions.items.filter(d => {
+                    const s = d.status || '';
+                    return s.includes('✅') || s.includes('Done') || s.includes('历史');
+                });
+                if (done.length > 0) {
+                    decisionsDoneTimeline.innerHTML = `<div class="timeline">${done.map(d =>
+                        `<div class="timeline-item large">
+                            <div style="font-weight:bold;color:var(--ok);">${d.project || '未命名'}</div>
+                            <div style="font-size:12px;color:var(--muted);">${d.status || d.urgency || '已完成'}</div>
+                        </div>`).join('')}</div>`;
+                } else {
+                    decisionsDoneTimeline.innerHTML = '<div class="empty-state">万事皆悬，尚无已决</div>';
+                }
+            } else {
+                decisionsDoneTimeline.innerHTML = '<div class="empty-state">策卷未呈，静待奏折</div>';
+            }
+            const decisionsAllList = document.getElementById('decisions-all-list');
+            const thoughtBlocks = thoughts?.blocks || [];
+            if (thoughtBlocks.length > 0) {
+                decisionsAllList.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px;">` +
+                    thoughtBlocks.map(b =>
+                        `<div style="padding:12px;background:var(--panel2);border-radius:8px;border-left:3px solid var(--acc2);">
+                            <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">${b.type||'thought'} · ${b.time||''}</div>
+                            <div style="font-size:13px;line-height:1.6;">${(b.content||'').slice(0,300)}${(b.content||'').length>300?'…':''}</div>
+                        </div>`).join('') + `</div>`;
+            } else if (decisions?.items?.length > 0) {
+                decisionsAllList.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px;">` +
+                    decisions.items.map(d => {
+                        const bodyText = d.note || d.reason || d.action || '─';
+                        const statusDisp = d.status || d.urgency || '';
+                        return `<div class="decision-card" style="width:100%;">
+                            <div class="project">${d.project || '未命名'}</div>
+                            <div class="status">${statusDisp}</div>
+                            <div class="note" title="${bodyText}">${bodyText}</div>
+                        </div>`;
+                    }).join('') + `</div>`;
+            } else {
+                decisionsAllList.innerHTML = '<div class="empty-state">策卷未呈，静待奏折</div>';
+            }
+        }
+
+        function renderPanel4() {
+            const { health, cron } = state.cockpit?.modules || {};
+            const overviewHealth = state.overview?.cron_health;
+            const errorStream = state.overview?.error_stream || [];
+            const statusBar = state.overview?.status_bar || {};
+            const rawItems = health?.items?.length > 0 ? health.items : [];
+            const syntheticItems = rawItems.length > 0 ? rawItems : [
+                { name: 'Gateway',  status: statusBar.gateway === 'ok' ? 'ok' : 'fail' },
+                { name: 'Proxy',    status: 'ok' },
+                { name: 'Network',  status: 'ok' },
+                { name: 'Storage',  status: 'ok' },
+                { name: 'Cron',     status: (cron?.error||0) > 0 ? 'warn' : 'ok' },
+                { name: 'Overall',  status: health?.overall || 'unknown' }
+            ];
+            const healthGrid = document.getElementById('health-items-grid');
+            healthGrid.innerHTML = syntheticItems.map(item => {
+                const st = (item.status||'unknown').toLowerCase();
+                const cls = st.includes('fail')||st.includes('error') ? 'fail' : st.includes('warn') ? 'warn' : st==='ok' ? 'ok' : 'warn';
+                return `<div class="card health-card ${cls}" style="padding:14px;text-align:center;border-width:2px;">
+                    <div class="health-name" style="font-weight:bold;font-size:15px;margin-bottom:8px;">${item.name}</div>
+                    ${getStatusChip(st)}
+                </div>`;
+            }).join('');
+            const cronErrorsList = document.getElementById('cron-errors-list');
+            const allErrors = errorStream.length > 0 ? errorStream
+                : (cron?.errors||[]).map(e => ({ job: e.name, error: e.error, time: '--', severity: 'error' }));
+            if (allErrors.length > 0) {
+                cronErrorsList.innerHTML = allErrors.map(err => {
+                    const sevClass = err.severity==='action' ? 'warn' : err.severity==='ignore' ? 'muted' : 'error';
+                    const sevColor = err.severity==='action' ? 'var(--warn)' : err.severity==='ignore' ? 'var(--muted)' : 'var(--danger)';
+                    return `<div class="cron-item error-row" style="padding:10px;flex-direction:column;align-items:flex-start;">
+                        <div style="display:flex;justify-content:space-between;width:100%;align-items:center;">
+                            <strong style="color:${sevColor};">${err.job||err.name||'?'}</strong>
+                            <div style="display:flex;gap:6px;align-items:center;">
+                                <span style="font-size:11px;color:var(--muted);">${err.time||''}</span>
+                                <span class="chip ${sevClass}">${err.severity||'error'}</span>
+                            </div>
+                        </div>
+                        <div style="font-size:11px;color:var(--muted);margin-top:4px;line-height:1.5;">${(err.error||'').slice(0,120)}</div>
+                    </div>`;
+                }).join('');
+            } else {
+                cronErrorsList.innerHTML = '<div class="empty-state">诸务运转如常，天下太平 ✅</div>';
+            }
+            const total = overviewHealth?.total || cron?.total || 1;
+            const ok = overviewHealth?.ok || cron?.ok || 0;
+            const cronHealthPct = total > 0 ? (ok / total) * 100 : 100;
+            if (state.echarts.cronGauge) {
+                state.echarts.cronGauge.setOption({
+                    backgroundColor: 'transparent',
+                    title: [{
+                        text: `${ok} / ${total}`, subtext: '成功 / 总计',
+                        left: 'center', top: '62%',
+                        textStyle: { color: '#dde4f8', fontSize: 15 },
+                        subtextStyle: { color: '#5a6b92', fontSize: 11 }
+                    }],
+                    series: [{
+                        type: 'gauge', startAngle: 180, endAngle: 0, min: 0, max: 100,
+                        axisLine: { lineStyle: { width: 14, color: [[0.3,'#ff5270'],[0.7,'#f5c842'],[1,'#2ecc8a']] } },
+                        pointer: { show: false }, axisTick: { show: false },
+                        splitLine: { show: false }, axisLabel: { show: false },
+                        progress: { show: true, width: 14 },
+                        detail: { fontSize: 30, offsetCenter: [0,'-20%'], valueAnimation: true, formatter: v=>`${v.toFixed(0)}%`, color: 'auto' },
+                        data: [{ value: parseFloat(cronHealthPct.toFixed(1)) }]
+                    }]
+                }, true);
+            }
+            if (state.echarts.systemHealth) {
+                const heatmapData = state.overview?.activity_heatmap?.data || [];
+                const hours = Array.from({length:24},(_,i)=>`${String(i).padStart(2,'0')}:00`);
+                const hourly = hours.map((_,h) => {
+                    const slice = heatmapData.slice(h*6, h*6+6);
+                    return slice.reduce((s,v) => s+v, 0);
+                });
+                state.echarts.systemHealth.setOption({
+                    backgroundColor: 'transparent',
+                    tooltip: { trigger: 'axis', formatter: p=>`${p[0].axisValue}  活动 ${p[0].value} 次` },
+                    xAxis: { type: 'category', data: hours, axisLabel: { fontSize: 10, interval: 3 } },
+                    yAxis: { type: 'value', axisLabel: { formatter: '{value}' }, minInterval: 1 },
+                    grid: { left: 36, right: 16, top: 16, bottom: 28 },
+                    series: [{
+                        data: hourly, type: 'bar',
+                        itemStyle: { color: params => {
+                            const v = params.value;
+                            if (v===0) return '#1c2236';
+                            if (v>=4)  return '#2ecc8a';
+                            if (v>=2)  return '#6a9eff';
+                            return '#a07aff';
+                        }}
+                    }]
+                }, true);
+            }
+        }
+
+        function renderPanel5() {
+            const { risk, quant, world } = state.cockpit?.modules || {};
+            const riskContent = document.getElementById('risk-content');
+            if (risk) {
+                const dailyNum = parseFloat(risk.daily_pct);
+                riskContent.innerHTML = `
+                    <p class="risk-daily-pct ${dailyNum>=0?'pnl-pos':'pnl-neg'}" style="margin-bottom:4px;">${risk.daily_pct}</p>
+                    <div style="text-align:center;color:var(--muted);font-size:12px;margin-bottom:16px;">今日收益率</div>
+                    <h4 class="card-title-sm">持仓列表</h4>
+                    <div>${(risk.holdings||[]).map(h=>`
+                        <div class="holding-item">
+                            <div><span class="chip muted" style="font-size:10px;">${h.status||''}</span> <strong>${h.name}</strong></div>
+                            <div class="${getPnlClass(h.pnl_pct)}">${h.pnl_pct}</div>
+                            <div class="${getPnlClass(h.daily)}">${h.daily}</div>
+                            <div style="font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${h.signal||''}</div>
+                        </div>`).join('')}</div>`;
+            } else {
+                riskContent.innerHTML = '<div class="empty-state">持仓数据未至，请稍候</div>';
+            }
+            const quantList = document.getElementById('quant-signals-list');
+            const signals = quant?.signals || [];
+            if (signals.length > 0) {
+                quantList.innerHTML = signals.map(s => {
+                    const icon = s.direction==='bull' ? '🔺' : s.direction==='bear' ? '🔻' : '➡️';
+                    return `<div style="display:flex;justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
+                        <div style="flex:1;min-width:0;">
+                            <div>${icon} <strong>${s.name}</strong></div>
+                            <div style="font-size:11px;color:var(--muted);margin-top:2px;line-height:1.4;">${s.signal||''}</div>
+                        </div>
+                        <div style="text-align:right;flex-shrink:0;margin-left:10px;">
+                            <div class="${getPnlClass(s.pnl)}" style="font-size:13px;">${s.pnl}</div>
+                            <div class="${getPnlClass(s.daily)}" style="font-size:12px;">${s.daily}</div>
+                        </div>
+                    </div>`;
+                }).join('');
+            } else {
+                quantList.innerHTML = '<div class="empty-state">市无异动，量化平静</div>';
+            }
+            const worldList = document.getElementById('world-events-list');
+            const entries = (world?.entries||[]).filter(e => e.title && e.content && e.title.length > 4);
+            if (entries.length > 0) {
+                worldList.innerHTML = `<div style="display:flex;flex-direction:column;gap:12px;">` +
+                    entries.map(e =>
+                        `<div style="padding:12px 14px;background:var(--panel2);border-radius:8px;border-left:3px solid var(--acc);">
+                            <div style="font-weight:bold;margin-bottom:6px;color:var(--text);">${e.title}</div>
+                            <div style="font-size:13px;color:var(--muted);line-height:1.6;">${(e.content||'').slice(0,350)}${(e.content||'').length>350?'…':''}</div>
+                        </div>`).join('') + `</div>`;
+            } else {
+                worldList.innerHTML = '<div class="empty-state">四海承平，世事无澜</div>';
+            }
+            const holdings = risk?.holdings || [];
+            if (holdings.length > 0 && state.echarts.holdingsPie) {
+                const treemapData = holdings.map(h => {
+                    const dailyN = parseFloat((h.daily||'0').replace(/[^0-9.\-+]/g,''));
+                    const pnlN   = parseFloat((h.pnl_pct||'0').replace(/[^0-9.\-+]/g,''));
+                    let color;
+                    if      (dailyN >  2) color = '#ff3355';
+                    else if (dailyN >  0) color = '#ff7a92';
+                    else if (dailyN < -2) color = '#2ecc8a';
+                    else if (dailyN <  0) color = '#80ddb8';
+                    else                  color = '#f5c842';
+                    return {
+                        name: h.name, value: Math.max(Math.abs(pnlN)+5, 5),
+                        dailyStr: h.daily, pnlStr: h.pnl_pct,
+                        itemStyle: { color, borderColor: '#07090f', borderWidth: 3, gapWidth: 3 }
+                    };
+                });
+                state.echarts.holdingsPie.setOption({
+                    backgroundColor: 'transparent',
+                    tooltip: { trigger: 'item', formatter: p=>`<strong>${p.name}</strong><br/>持仓: ${p.data.pnlStr}<br/>今日: ${p.data.dailyStr}` },
+                    series: [{
+                        type: 'treemap', data: treemapData,
+                        width: '100%', height: '100%',
+                        roam: false, nodeClick: false,
+                        breadcrumb: { show: false },
+                        label: {
+                            show: true, position: 'inside',
+                            formatter: p=>`${p.name}\n${p.data.dailyStr}`,
+                            fontSize: 11, color: '#fff', overflow: 'truncate'
+                        },
+                        levels: [{ itemStyle: { borderWidth: 0, gapWidth: 3 } }]
+                    }]
+                }, true);
+            } else if (state.echarts.holdingsPie) {
+                state.echarts.holdingsPie.clear();
+                document.getElementById('holdings-pie-chart').innerHTML = '<div class="empty-state">无持仓数据</div>';
+            }
+        }
+
+        // --- CORE LOGIC ---
+        function showPanel(tabIndex) {
+            state.activeTab = tabIndex;
+            localStorage.setItem('activeTab', tabIndex);
+            
+            panels.forEach((panel, index) => {
+                panel.classList.toggle('active', index.toString() === tabIndex);
+            });
+
+            mainNav.querySelectorAll('.tab').forEach((tab, index) => {
+                tab.classList.toggle('active', index.toString() === tabIndex);
+            });
+            
+            // Only render if data is available
+            if (state.cockpit) {
+                switch(tabIndex) {
+                    case '0': renderPanel0(); break;
+                    case '1': renderPanel1(); break;
+                    case '2': renderPanel2(); break;
+                    case '3': renderPanel3(); break;
+                    case '4': renderPanel4(); break;
+                    case '5': renderPanel5(); break;
+                }
+                 // Ensure charts are resized if panel was hidden
+                setTimeout(() => {
+                    for (const chart in state.echarts) {
+                        if (state.echarts[chart]) state.echarts[chart].resize();
+                    }
+                }, 50);
+            }
+        }
+
+        async function fetchData() {
+            try {
+                // To avoid race conditions, reset timer immediately
+                clearInterval(state.timerId);
+                state.countdown = REFRESH_INTERVAL;
+
+                // For a better UX, show loading state on the timer
+                refreshTimerEl.textContent = '刷新中...';
+
+                const [cockpitRes, overviewRes] = await Promise.all([
+                    fetch(API_ENDPOINTS.cockpit),
+                    fetch(API_ENDPOINTS.overview).catch(() => null)
+                ]);
+
+                if (!cockpitRes.ok) throw new Error(`API Error: ${cockpitRes.status}`);
+
+                state.cockpit = await cockpitRes.json();
+                state.overview = (overviewRes && overviewRes.ok) ? await overviewRes.json() : null;
+                
+                // Once data is fetched, render the currently active panel
+                showPanel(state.activeTab);
+
+            } catch (error) {
+                console.error("Failed to fetch data:", error);
+                // Display error on all panels' content areas
+                panels.forEach(p => p.innerHTML = `<div class="card"><h2 class="card-title" style="color:var(--danger)">数据加载失败</h2><p>${error.message}</p></div>`);
+            } finally {
+                // Restart timer regardless of success or failure
+                startTimer();
+            }
+        }
+
+        function startTimer() {
+            if (state.timerId) clearInterval(state.timerId);
+            state.countdown = REFRESH_INTERVAL;
+            refreshTimerEl.textContent = `${state.countdown}s`;
+
+            state.timerId = setInterval(() => {
+                state.countdown--;
+                if (state.countdown <= 0) {
+                    fetchData();
+                } else {
+                    refreshTimerEl.textContent = `${state.countdown}s`;
+                }
+            }, 1000);
+        }
+
+        function init() {
+            // Setup event listeners
+            mainNav.addEventListener('click', (e) => {
+                if (e.target.matches('.tab')) {
+                    showPanel(e.target.dataset.tab);
+                }
+            });
+
+            refreshTimerEl.addEventListener('click', () => {
+                fetchData();
+            });
+            
+            document.addEventListener('keydown', (e) => {
+                if(e.key.toLowerCase() === 'r') {
+                    e.preventDefault();
+                    fetchData();
+                }
+                if(['1','2','3','4','5','6'].includes(e.key)) {
+                    e.preventDefault();
+                    showPanel((parseInt(e.key) - 1).toString());
+                }
+            });
+
+            // Initial setup
+            initECharts();
+            showPanel(state.activeTab); // Show skeleton before fetch
+            fetchData(); // Initial data fetch
+        }
+
+        init();
+    });
+    </script>
+</body>
+</html>
